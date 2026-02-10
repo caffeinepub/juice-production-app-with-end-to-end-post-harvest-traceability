@@ -1,0 +1,84 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Public QR-shareable Product Lot trace view with animated loading",
+  "requirements": [
+    {
+      "id": "REQ-8",
+      "summary": "Add a public, no-login page that renders traceability details for a Product Lot from a shareable URL parameter.",
+      "acceptanceCriteria": [
+        "When the user is signed out and the URL contains a Product Lot ID parameter (e.g., publicLotId), the app renders a dedicated public trace page instead of the signed-out landing page.",
+        "The public trace page loads trace data via a new frontend hook that calls the new backend public query method and does not depend on authenticated identity.",
+        "The public trace page displays: product lot details, processing step details, and source harvest batch details using the existing TraceChainView visualization (or a composed equivalent).",
+        "If the Product Lot is not found, the public page shows a clear not-found state in English.",
+        "If the public trace call fails, the public page shows an error state in English with a retry action.",
+        "No changes are made to immutable frontend paths (including frontend/src/hooks/useActor.ts and frontend/src/hooks/useInternetIdentity.ts)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/PublicTracePage.tsx",
+          "operation": "create",
+          "description": "Create a dedicated public trace page that reads a lotId (via prop) and renders loading/error/not-found states (English) and, when available, renders trace data using the existing TraceChainView. Use the new usePublicTraceabilityDetails hook for data fetching. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+          "operation": "create",
+          "description": "Add a React Query hook that uses useActor() to call actor.getPublicTraceabilityDetails(lotId) and returns TraceabilityDetails | null with retry support, without requiring an authenticated identity (anonymous actor is acceptable). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the public trace experience: when identity is missing, check the URL for a recognized lot id parameter (publicLotId) using existing urlParams helpers and render PublicTracePage instead of SignedOutLandingPage. Ensure the public page is reachable directly via the shareable URL format. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Add a QR-share dialog on the authenticated Product Lot details screen that shows a QR code and lets users copy the public trace link.",
+      "acceptanceCriteria": [
+        "On the authenticated Product Lot details screen (ProductLotDetailPage), provide a clearly labeled action (e.g., “Share via QR”) that opens a dialog/sheet with a QR code and the full public URL.",
+        "The share UI includes a “Copy link” control and confirms success in the UI (English).",
+        "The QR code encodes the same public URL format that the signed-out app can open to render the public trace page.",
+        "The share URL includes the Product Lot ID in a URL parameter name that the app recognizes (e.g., publicLotId)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/trace/ProductLotShareDialog.tsx",
+          "operation": "create",
+          "description": "Create a share dialog component used by ProductLotDetailPage that displays the full public trace URL (containing publicLotId=<lotId>), renders a QR code for that URL, and provides a Copy link action with an English success confirmation (e.g., toast). Use shadcn-ui dialog/button/input (existing components under frontend/src/components/ui) and a QR rendering library. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ProductLotDetailPage.tsx",
+          "operation": "modify",
+          "description": "Add a clearly labeled “Share via QR” action that opens ProductLotShareDialog, passing the current lotId and the computed public URL format that signed-out users can open. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/package.json",
+          "operation": "create",
+          "description": "Add/update frontend dependencies to include a lightweight React QR code renderer (e.g., react-qr-code or qrcode.react) used by ProductLotShareDialog. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Add an animated three-stage loading progression (Sourcing → Processing → Final Product) on the public trace page while data is fetched.",
+      "acceptanceCriteria": [
+        "While the public trace query is loading, the public trace page shows a simple animated progression with three labeled stages: “Sourcing”, “Processing”, and “Final Product”.",
+        "The loading visualization uses existing icons/styles (no new image assets required) and does not block rendering once data is available.",
+        "All user-facing labels in the animation are in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
+          "operation": "create",
+          "description": "Implement a lightweight animated loading visualization component that shows three stages labeled “Sourcing”, “Processing”, and “Final Product”, using existing lucide-react icons and Tailwind animations (no new image assets). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/PublicTracePage.tsx",
+          "operation": "modify",
+          "description": "Render PublicTraceLoadingProgress while the public trace query is loading, and ensure it disappears immediately once data (or a terminal state) is available. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

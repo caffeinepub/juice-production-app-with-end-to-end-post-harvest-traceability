@@ -1,0 +1,86 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T23:59:12.639Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 4,
+    "implemented": 3,
+    "items": [
+      {
+        "id": "REQ-10",
+        "summary": "Add a lightweight animated loading visualization on the public trace page that shows a sourcing → processing → final product progression while data is being fetched.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
+          "frontend/src/pages/PublicTracePage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
+          "frontend/src/pages/PublicTracePage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-7",
+        "summary": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-8",
+        "summary": "Implement a public, no-login frontend page that can render Product Lot traceability details when opened via a shareable URL containing a Product Lot ID.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/PublicTracePage.tsx",
+          "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/PublicTracePage.tsx",
+          "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-9",
+        "summary": "Add a QR-share feature for Finished Product Lots that generates a QR code for the public trace URL and allows copying the public link.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/trace/ProductLotShareDialog.tsx",
+          "frontend/src/pages/ProductLotDetailPage.tsx",
+          "frontend/package.json"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/trace/ProductLotShareDialog.tsx",
+          "frontend/src/pages/ProductLotDetailPage.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "build-request.json",
+    "build-template/README.md",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/trace/ProductLotShareDialog.tsx",
+    "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+    "frontend/src/pages/ProductLotDetailPage.tsx",
+    "frontend/src/pages/PublicTracePage.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

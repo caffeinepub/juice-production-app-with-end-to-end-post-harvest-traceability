@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 5,
+  "summary": "Juice app focused on end-to-end post-harvest traceability from harvesting through processing to final product.",
+  "architectural_notes": [
+    "Core domain requires end-to-end traceability (events/steps) from post-harvest handling through processing/batching to final packaged product.",
+    "Support a public, unauthenticated traceability read-only view (e.g., via QR link) for Finished Product Lots while keeping write actions authenticated."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-add-internet-identity-sign-in-and-use-the-authenticated-principal-as-the-actor-identity-for-creating-updating-traceability-records-including-storing-createdby-and-createdat-metadata-on-traceability-records-where-applicable",
+      "title": "Add Internet Identity sign-in and use the authenticated principal as the actor identity for creating/updating traceability records, including storing createdBy and createdAt metadata on traceability records where applicable.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-frontend-workflow-ui-that-lets-a-user-capture-the-full-traceability-process-create-a-harvest-batch-record-receiving-at-a-facility-add-sequential-processing-steps-with-timestamps-and-notes-and-finalize-into-a-finished-product-lot-that-links-back-to-the-source-harvest-batch-es",
+      "title": "Build a frontend workflow UI that lets a user capture the full traceability process: create a Harvest Batch, record receiving at a facility, add sequential processing steps (with timestamps and notes), and finalize into a Finished Product Lot that links back to the source harvest batch(es).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-traceability-lookup-and-visualization-screen-that-allows-searching-by-harvest-batch-id-or-finished-product-lot-id-and-displays-a-clear-readable-trace-chain-timeline-tree-showing-each-step-from-harvest-to-final-product-or-reverse",
+      "title": "Add a traceability lookup and visualization screen that allows searching by Harvest Batch ID or Finished Product Lot ID and displays a clear, readable trace chain (timeline/tree) showing each step from harvest to final product (or reverse).",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-coherent-distinctive-visual-theme-for-the-app-colors-typography-spacing-and-component-styling-and-apply-it-consistently-across-all-screens-avoid-blue-purple-as-the-primary-palette",
+      "title": "Create a coherent, distinctive visual theme for the app (colors, typography, spacing, and component styling) and apply it consistently across all screens; avoid blue/purple as the primary palette.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-static-generated-image-assets-to-the-frontend-and-use-them-in-the-ui-e-g-app-logo-landing-empty-state-illustration-by-placing-files-under-frontend-public-assets-generated-and-referencing-them-directly-in-the-react-ui",
+      "title": "Add static generated image assets to the frontend and use them in the UI (e.g., app logo, landing/empty-state illustration) by placing files under frontend/public/assets/generated and referencing them directly in the React UI.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-public-no-login-frontend-page-that-can-render-product-lot-traceability-details-when-opened-via-a-shareable-url-containing-a-product-lot-id",
+      "title": "Implement a public, no-login frontend page that can render Product Lot traceability details when opened via a shareable URL containing a Product Lot ID.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-qr-share-feature-for-finished-product-lots-that-generates-a-qr-code-for-the-public-trace-url-and-allows-copying-the-public-link",
+      "title": "Add a QR-share feature for Finished Product Lots that generates a QR code for the public trace URL and allows copying the public link.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-lightweight-animated-loading-visualization-on-the-public-trace-page-that-shows-a-sourcing-processing-final-product-progression-while-data-is-being-fetched",
+      "title": "Add a lightweight animated loading visualization on the public trace page that shows a sourcing → processing → final product progression while data is being fetched.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Implement post-harvest to final product traceability workflow for juice production",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Implement a backend data model and API for end-to-end post-harvest traceability from harvest batch through processing steps to final packaged product lots, including the ability to create, read, and list: (1) Harvest Batches, (2) Facilities, (3) Processing Runs/Steps (e.g., receiving, washing, pressing, filtering, pasteurization, bottling), (4) Finished Product Lots, and (5) Trace Events that link inputs to outputs (e.g., which harvest batches were used in which processing run and which product lot resulted).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Add QR-shareable link for Finished Product Lots that lets customers view trace details without login (public trace view)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Add lightweight animated loading/visualization for the public trace view showing sourcing → processing → final product progression",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Juice production app with end-to-end post-harvest traceability",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

@@ -1,0 +1,110 @@
+{
+  "kind": "build_request",
+  "title": "Add public QR-shareable Product Lot trace view with animated loading",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-7",
+      "text": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "customer can see the detaiis via qr and the could be visible wihtout login."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes a new query method (in backend/main.mo) that returns the same trace payload currently provided by traceProductLot (productLot, processingStep, inputBatches) for a given lotId.",
+        "The new public query does not require #user permission and does not trap for anonymous callers solely due to missing permissions.",
+        "Existing authenticated-only methods (e.g., createFacility/createHarvestBatch/createProcessingStep/createProductLot/createTraceEvent, and the existing traceProductLot) remain protected as they are today.",
+        "When a lotId does not exist (or the processing step is missing), the public query returns null (not a trap) consistent with traceProductLot’s current behavior."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Implement a public, no-login frontend page that can render Product Lot traceability details when opened via a shareable URL containing a Product Lot ID.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "add live Trace Product Lot qr share",
+          "customer can see the detaiis via qr and the could be visible wihtout login."
+        ]
+      },
+      "acceptanceCriteria": [
+        "When the user is signed out and the URL contains a Product Lot ID parameter (e.g., publicLotId), the app renders a dedicated public trace page instead of the signed-out landing page.",
+        "The public trace page loads trace data via a new frontend hook that calls the new backend public query method and does not depend on authenticated identity.",
+        "The public trace page displays: product lot details, processing step details, and source harvest batch details using the existing TraceChainView visualization (or a composed equivalent).",
+        "If the Product Lot is not found, the public page shows a clear not-found state in English.",
+        "If the public trace call fails, the public page shows an error state in English with a retry action.",
+        "No changes are made to immutable frontend paths (including frontend/src/hooks/useActor.ts and frontend/src/hooks/useInternetIdentity.ts)."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Add a QR-share feature for Finished Product Lots that generates a QR code for the public trace URL and allows copying the public link.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "add live Trace Product Lot qr share"
+        ]
+      },
+      "acceptanceCriteria": [
+        "On the authenticated Product Lot details screen (ProductLotDetailPage), provide a clearly labeled action (e.g., “Share via QR”) that opens a dialog/sheet with a QR code and the full public URL.",
+        "The share UI includes a “Copy link” control and confirms success in the UI (English).",
+        "The QR code encodes the same public URL format that the signed-out app can open to render the public trace page.",
+        "The share URL includes the Product Lot ID in a URL parameter name that the app recognizes (e.g., publicLotId)."
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Add a lightweight animated loading visualization on the public trace page that shows a sourcing → processing → final product progression while data is being fetched.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "could be little animatic loading sourcing from, processing, and then final produc"
+        ]
+      },
+      "acceptanceCriteria": [
+        "While the public trace query is loading, the public trace page shows a simple animated progression with three labeled stages: “Sourcing”, “Processing”, and “Final Product”.",
+        "The loading visualization uses existing icons/styles (no new image assets required) and does not block rendering once data is available.",
+        "All user-facing labels in the animation are in English."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single-actor Motoko canister; place new logic in backend/main.mo.",
+    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, and anything under frontend/src/components/ui.",
+    "Public trace access must not require Internet Identity login.",
+    "Use English for any user-facing text added."
+  ],
+  "nonGoals": [
+    "Implementing true real-time updates (e.g., websockets) for public viewers.",
+    "Adding third-party authentication providers or external analytics.",
+    "Supporting QR code scanning inside the app (generation and share only)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}
