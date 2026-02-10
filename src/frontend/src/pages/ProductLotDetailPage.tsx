@@ -1,9 +1,11 @@
 import { useTraceProductLot } from '../hooks/traceability/useTraceLookup';
+import { useGetTraceChain } from '../hooks/traceability/useTraceChain';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Share2 } from 'lucide-react';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import TraceChainView from '../components/trace/TraceChainView';
+import OverallProcessSection from '../components/trace/OverallProcessSection';
 import ProductLotShareDialog from '../components/trace/ProductLotShareDialog';
 import { useState } from 'react';
 
@@ -14,6 +16,7 @@ interface ProductLotDetailPageProps {
 
 export default function ProductLotDetailPage({ lotId, onBack }: ProductLotDetailPageProps) {
   const { data: traceData, isLoading, error, refetch } = useTraceProductLot(lotId);
+  const { data: traceChain, isLoading: traceChainLoading } = useGetTraceChain(lotId);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
   return (
@@ -52,10 +55,13 @@ export default function ProductLotDetailPage({ lotId, onBack }: ProductLotDetail
       )}
 
       {traceData && (
-        <>
+        <div className="space-y-6">
+          {!traceChainLoading && <OverallProcessSection traceSteps={traceChain} />}
+          
           <TraceChainView
             productLot={traceData.productLot}
             processingStep={traceData.processingStep}
+            processingFacility={traceData.processingFacility}
             inputBatches={traceData.inputBatches}
           />
           <ProductLotShareDialog
@@ -63,7 +69,7 @@ export default function ProductLotDetailPage({ lotId, onBack }: ProductLotDetail
             open={shareDialogOpen}
             onOpenChange={setShareDialogOpen}
           />
-        </>
+        </div>
       )}
     </div>
   );

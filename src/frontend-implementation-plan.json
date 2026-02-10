@@ -1,82 +1,109 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Public QR-shareable Product Lot trace view with animated loading",
+  "title": "Overall process sequence display + rename Pressing to Cold Pressing (frontend)",
   "requirements": [
     {
-      "id": "REQ-8",
-      "summary": "Add a public, no-login page that renders traceability details for a Product Lot from a shareable URL parameter.",
+      "id": "REQ-14",
+      "summary": "Rename selectable processing step type from “Pressing” to “Cold Pressing” across the Processing Step creation UI and user-facing workflow text.",
       "acceptanceCriteria": [
-        "When the user is signed out and the URL contains a Product Lot ID parameter (e.g., publicLotId), the app renders a dedicated public trace page instead of the signed-out landing page.",
-        "The public trace page loads trace data via a new frontend hook that calls the new backend public query method and does not depend on authenticated identity.",
-        "The public trace page displays: product lot details, processing step details, and source harvest batch details using the existing TraceChainView visualization (or a composed equivalent).",
-        "If the Product Lot is not found, the public page shows a clear not-found state in English.",
-        "If the public trace call fails, the public page shows an error state in English with a retry action.",
-        "No changes are made to immutable frontend paths (including frontend/src/hooks/useActor.ts and frontend/src/hooks/useInternetIdentity.ts)."
+        "In the Processing Step form dropdown, the option labeled “Pressing” is replaced with “Cold Pressing”.",
+        "The Processing Step panel description text no longer mentions “pressing” and instead mentions “cold pressing” (English).",
+        "Creating a new processing step using the dropdown stores the stepType text as “Cold Pressing”."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/pages/PublicTracePage.tsx",
-          "operation": "create",
-          "description": "Create a dedicated public trace page that reads a lotId (via prop) and renders loading/error/not-found states (English) and, when available, renders trace data using the existing TraceChainView. Use the new usePublicTraceabilityDetails hook for data fetching. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
-          "operation": "create",
-          "description": "Add a React Query hook that uses useActor() to call actor.getPublicTraceabilityDetails(lotId) and returns TraceabilityDetails | null with retry support, without requiring an authenticated identity (anonymous actor is acceptable). Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/App.tsx",
+          "path": "frontend/src/components/workflow/ProcessingStepPanel.tsx",
           "operation": "modify",
-          "description": "Wire the public trace experience: when identity is missing, check the URL for a recognized lot id parameter (publicLotId) using existing urlParams helpers and render PublicTracePage instead of SignedOutLandingPage. Ensure the public page is reachable directly via the shareable URL format. Verify the component's usage instructions before implementing."
+          "description": "Replace the SelectItem option value/label from “Pressing” to “Cold Pressing”, update the panel description copy to use “cold pressing”, and ensure the submitted stepType value uses the selected dropdown value (so newly created steps store “Cold Pressing”)."
+        },
+        {
+          "path": "frontend/src/utils/stepType.ts",
+          "operation": "create",
+          "description": "Add a small normalization/mapping utility for processing step type display vs stored values (e.g., map stored “Pressing” to display “Cold Pressing”), to be reused consistently across the UI."
         }
       ]
     },
     {
-      "id": "REQ-9",
-      "summary": "Add a QR-share dialog on the authenticated Product Lot details screen that shows a QR code and lets users copy the public trace link.",
+      "id": "REQ-15",
+      "summary": "Display any stored stepType value “Pressing” as “Cold Pressing” everywhere step types are shown, without migrating data.",
       "acceptanceCriteria": [
-        "On the authenticated Product Lot details screen (ProductLotDetailPage), provide a clearly labeled action (e.g., “Share via QR”) that opens a dialog/sheet with a QR code and the full public URL.",
-        "The share UI includes a “Copy link” control and confirms success in the UI (English).",
-        "The QR code encodes the same public URL format that the signed-out app can open to render the public trace page.",
-        "The share URL includes the Product Lot ID in a URL parameter name that the app recognizes (e.g., publicLotId)."
+        "Existing Processing Steps that have stepType exactly “Pressing” render as “Cold Pressing” anywhere stepType is shown (e.g., ProcessingStepPanel list, TraceChainView on signed-in pages, and TraceChainView on public trace page).",
+        "Processing Steps with other stepType values (e.g., Receiving, Washing, Filtering, Pasteurization, Bottling) continue to display unchanged."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/components/trace/ProductLotShareDialog.tsx",
+          "path": "frontend/src/utils/stepType.ts",
+          "operation": "modify",
+          "description": "Implement and export a single, shared step-type display mapper (e.g., `displayStepType(stepType: string): string`) that returns “Cold Pressing” when stored stepType is exactly “Pressing”, and otherwise returns the original value."
+        },
+        {
+          "path": "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+          "operation": "modify",
+          "description": "Use the shared step-type display mapper when rendering existing processing steps in the list, so stored “Pressing” is shown as “Cold Pressing”."
+        },
+        {
+          "path": "frontend/src/components/trace/TraceChainView.tsx",
+          "operation": "modify",
+          "description": "Use the shared step-type display mapper when rendering the Processing Step ‘Step Type’ field so stored “Pressing” shows as “Cold Pressing” on both signed-in and public trace views."
+        },
+        {
+          "path": "frontend/src/components/workflow/ProductLotPanel.tsx",
+          "operation": "modify",
+          "description": "Use the shared step-type display mapper when listing selectable processing steps in the Product Lot creation dropdown so older stored “Pressing” steps are shown as “Cold Pressing” to users (while keeping the underlying selected ID unchanged)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "summary": "Show an “Overall Process” section on signed-in Product Lot Details and the public trace page, listing the ordered processing sequence in addition to the existing per-step detail view.",
+      "acceptanceCriteria": [
+        "On ProductLotDetailPage, when trace data is available, an “Overall Process” section is shown with the ordered step types for the lot.",
+        "On PublicTracePage, when trace data is available, the same “Overall Process” section is shown (English).",
+        "Within the overall process list, “Pressing” is shown as “Cold Pressing” (per REQ-15).",
+        "If no process sequence is available for a lot, the UI shows a clear empty state message for the overall process section without breaking the existing trace rendering."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/traceability/useTraceChain.ts",
           "operation": "create",
-          "description": "Create a share dialog component used by ProductLotDetailPage that displays the full public trace URL (containing publicLotId=<lotId>), renders a QR code for that URL, and provides a Copy link action with an English success confirmation (e.g., toast). Use shadcn-ui dialog/button/input (existing components under frontend/src/components/ui) and a QR rendering library. Verify the component's usage instructions before implementing."
+          "description": "Add a react-query hook that fetches the trace chain for a given product lot ID using the existing actor method and returns a stable, timestamp-sorted list for UI consumption."
+        },
+        {
+          "path": "frontend/src/components/trace/OverallProcessSection.tsx",
+          "operation": "create",
+          "description": "Create a reusable ‘Overall Process’ UI section component that accepts an ordered list of trace/step items, renders step types in order, applies the shared step-type display mapper (so “Pressing” displays as “Cold Pressing”), and shows an English empty-state message when the list is empty or unavailable."
         },
         {
           "path": "frontend/src/pages/ProductLotDetailPage.tsx",
           "operation": "modify",
-          "description": "Add a clearly labeled “Share via QR” action that opens ProductLotShareDialog, passing the current lotId and the computed public URL format that signed-out users can open. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/package.json",
-          "operation": "create",
-          "description": "Add/update frontend dependencies to include a lightweight React QR code renderer (e.g., react-qr-code or qrcode.react) used by ProductLotShareDialog. Verify the component's usage instructions before implementing."
-        }
-      ]
-    },
-    {
-      "id": "REQ-10",
-      "summary": "Add an animated three-stage loading progression (Sourcing → Processing → Final Product) on the public trace page while data is fetched.",
-      "acceptanceCriteria": [
-        "While the public trace query is loading, the public trace page shows a simple animated progression with three labeled stages: “Sourcing”, “Processing”, and “Final Product”.",
-        "The loading visualization uses existing icons/styles (no new image assets required) and does not block rendering once data is available.",
-        "All user-facing labels in the animation are in English."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
-          "operation": "create",
-          "description": "Implement a lightweight animated loading visualization component that shows three stages labeled “Sourcing”, “Processing”, and “Final Product”, using existing lucide-react icons and Tailwind animations (no new image assets). Verify the component's usage instructions before implementing."
+          "description": "When trace data is available, fetch the lot’s trace chain via the new hook and render the new OverallProcessSection above (or alongside) the existing TraceChainView; ensure the section has a clear empty state without breaking existing trace rendering."
         },
         {
           "path": "frontend/src/pages/PublicTracePage.tsx",
           "operation": "modify",
-          "description": "Render PublicTraceLoadingProgress while the public trace query is loading, and ensure it disappears immediately once data (or a terminal state) is available. Verify the component's usage instructions before implementing."
+          "description": "When public trace data is available, also fetch the lot’s trace chain via the new hook and render the same OverallProcessSection in the public UI; ensure the section remains English-only and has a clear empty state without breaking existing trace rendering."
+        }
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "summary": "In the Harvest Batch workflow UI, display all related processing steps for a batch (‘showcase everything’) in a consistent order and with ‘Cold Pressing’ display mapping.",
+      "acceptanceCriteria": [
+        "A backend query API exists to retrieve the processing steps associated with a given Harvest Batch ID (directly or via trace linkages already stored), returned in a consistent order (e.g., by startedAt).",
+        "In the Harvest Batch workflow panel, selecting or expanding a batch shows a list of related processing steps for that batch, in order, using English step names.",
+        "In the displayed list for a batch, any stored “Pressing” step displays as “Cold Pressing”."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/workflow/HarvestBatchPanel.tsx",
+          "operation": "modify",
+          "description": "Enhance the batch list UI to support selecting/expanding a batch and showing all related processing steps (derived from existing processing step data by matching step inputBatchIds to the batch ID), sorted deterministically (e.g., by startedAt), and rendered using the shared step-type display mapper (so stored “Pressing” shows as “Cold Pressing”)."
+        },
+        {
+          "path": "frontend/src/utils/stepType.ts",
+          "operation": "modify",
+          "description": "Reuse/extend the shared step-type display mapper in the batch workflow view so step names stay consistent and “Pressing” maps to “Cold Pressing” in the batch-related steps list."
         }
       ]
     }

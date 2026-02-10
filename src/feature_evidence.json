@@ -2,11 +2,54 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-implement-a-public-no-login-frontend-page-that-can-render-product-lot-traceability-details-when-opened-via-a-shareable-url-containing-a-product-lot-id",
-      "featureTitle": "Implement a public, no-login frontend page that can render Product Lot traceability details when opened via a shareable URL containing a Product Lot ID.",
+      "featureId": "feature-update-the-processing-step-creation-ui-to-use-cold-pressing-instead-of-pressing-as-the-selectable-step-type-and-ensure-all-user-facing-text-in-the-workflow-reflects-cold-pressing",
+      "featureTitle": "Update the Processing Step creation UI to use “Cold Pressing” instead of “Pressing” as the selectable step type, and ensure all user-facing text in the workflow reflects “Cold Pressing”.",
       "files": [
-        "frontend/src/App.tsx",
-        "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+        "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+        "frontend/src/utils/stepType.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-14"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-ensure-any-processing-step-with-stored-steptype-text-equal-to-pressing-is-displayed-to-users-as-cold-pressing-in-all-trace-and-workflow-displays-without-requiring-a-data-migration",
+      "featureTitle": "Ensure any processing step with stored stepType text equal to “Pressing” is displayed to users as “Cold Pressing” in all trace and workflow displays (without requiring a data migration).",
+      "files": [
+        "frontend/src/components/trace/TraceChainView.tsx",
+        "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+        "frontend/src/components/workflow/ProductLotPanel.tsx",
+        "frontend/src/utils/stepType.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-15"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-the-signed-in-product-lot-details-screen-and-the-public-trace-page-to-display-an-overall-process-section-that-lists-the-full-process-sequence-e-g-receiving-washing-cold-pressing-filtering-pasteurization-bottling-in-order-in-addition-to-the-existing-per-step-detail-view",
+      "featureTitle": "Update the signed-in Product Lot Details screen and the public trace page to display an “Overall Process” section that lists the full process sequence (e.g., Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling) in order, in addition to the existing per-step detail view.",
+      "files": [
+        "frontend/src/components/trace/OverallProcessSection.tsx",
+        "frontend/src/hooks/traceability/useTraceChain.ts",
+        "frontend/src/pages/ProductLotDetailPage.tsx",
         "frontend/src/pages/PublicTracePage.tsx"
       ],
       "components": [
@@ -18,16 +61,16 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-8"
+        "REQ-17"
       ],
       "confidence": "high"
     },
     {
-      "featureId": "feature-add-a-qr-share-feature-for-finished-product-lots-that-generates-a-qr-code-for-the-public-trace-url-and-allows-copying-the-public-link",
-      "featureTitle": "Add a QR-share feature for Finished Product Lots that generates a QR code for the public trace URL and allows copying the public link.",
+      "featureId": "feature-add-backend-and-frontend-support-to-showcase-everything-for-a-harvest-batch-by-displaying-all-related-processing-steps-for-that-batch-e-g-batch-1-receiving-washing-cold-pressing-filtering-pasteurization-bottling-in-the-workflow-ui",
+      "featureTitle": "Add backend and frontend support to “showcase everything” for a Harvest Batch by displaying all related processing steps for that batch (e.g., Batch 1: Receiving, Washing, Cold Pressing, Filtering, Pasteurization, Bottling) in the workflow UI.",
       "files": [
-        "frontend/src/components/trace/ProductLotShareDialog.tsx",
-        "frontend/src/pages/ProductLotDetailPage.tsx"
+        "frontend/src/components/workflow/HarvestBatchPanel.tsx",
+        "frontend/src/utils/stepType.ts"
       ],
       "components": [
         "authorization@4.0.0",
@@ -38,27 +81,7 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-9"
-      ],
-      "confidence": "high"
-    },
-    {
-      "featureId": "feature-add-a-lightweight-animated-loading-visualization-on-the-public-trace-page-that-shows-a-sourcing-processing-final-product-progression-while-data-is-being-fetched",
-      "featureTitle": "Add a lightweight animated loading visualization on the public trace page that shows a sourcing → processing → final product progression while data is being fetched.",
-      "files": [
-        "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
-        "frontend/src/pages/PublicTracePage.tsx"
-      ],
-      "components": [
-        "authorization@4.0.0",
-        "core-infrastructure@1.0.2",
-        "shadcn-ui@1.0.0",
-        "build-template-react@1.0.0",
-        "initial-app@1.0.0",
-        "github-export-icp-cli@1.0.0"
-      ],
-      "testIds": [
-        "REQ-10"
+        "REQ-18"
       ],
       "confidence": "high"
     }

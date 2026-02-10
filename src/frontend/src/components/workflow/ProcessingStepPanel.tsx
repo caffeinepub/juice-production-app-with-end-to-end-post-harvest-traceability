@@ -14,6 +14,7 @@ import LoadingState from '../common/LoadingState';
 import ErrorState from '../common/ErrorState';
 import { formatTimestamp } from '../../lib/time';
 import { Checkbox } from '@/components/ui/checkbox';
+import { displayStepType } from '../../utils/stepType';
 
 export default function ProcessingStepPanel() {
   const { data: steps, isLoading, error, refetch } = useGetAllProcessingSteps();
@@ -68,7 +69,7 @@ export default function ProcessingStepPanel() {
               <Factory className="h-5 w-5" />
               Processing Steps
             </CardTitle>
-            <CardDescription>Track washing, pressing, pasteurization, and more</CardDescription>
+            <CardDescription>Track washing, cold pressing, pasteurization, and more</CardDescription>
           </div>
           <Button onClick={() => setShowForm(!showForm)} size="sm" variant={showForm ? 'outline' : 'default'}>
             <Plus className="mr-2 h-4 w-4" />
@@ -90,7 +91,7 @@ export default function ProcessingStepPanel() {
                 <SelectContent>
                   <SelectItem value="Receiving">Receiving</SelectItem>
                   <SelectItem value="Washing">Washing</SelectItem>
-                  <SelectItem value="Pressing">Pressing</SelectItem>
+                  <SelectItem value="Cold Pressing">Cold Pressing</SelectItem>
                   <SelectItem value="Filtering">Filtering</SelectItem>
                   <SelectItem value="Pasteurization">Pasteurization</SelectItem>
                   <SelectItem value="Bottling">Bottling</SelectItem>
@@ -175,7 +176,7 @@ export default function ProcessingStepPanel() {
                 className="flex items-center justify-between rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/50"
               >
                 <div>
-                  <p className="font-medium text-foreground">{step.stepType}</p>
+                  <p className="font-medium text-foreground">{displayStepType(step.stepType)}</p>
                   <p className="text-sm text-muted-foreground">
                     Started: {formatTimestamp(step.startedAt)} • Inputs: {step.inputBatchIds.length}
                   </p>

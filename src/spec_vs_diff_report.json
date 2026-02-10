@@ -1,44 +1,59 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-09T23:59:12.636Z",
-  "summary": "Frontend adds a public trace page gated by a URL param, a loading progression component, and a QR/link share dialog from the authenticated lot detail page. However, the diff summary does not show the required new backend public query method implementation, and it introduces unrequested external/attribution behaviors (external QR generation service; added footer attribution/link).",
+  "generatedAt": "2026-02-10T08:14:19.905Z",
+  "summary": "Frontend adds a stepType display-mapping utility (Pressing → Cold Pressing), introduces an Overall Process section on signed-in and public lot pages, and adds hooks/UI scaffolding to fetch and render ordered trace steps for product lots and harvest batches. However, the diff summary does not provide evidence that the required new backend query APIs (getTraceChain / getHarvestBatchTrace or equivalent) are implemented, and the Processing Step dropdown change to \"Cold Pressing\" is truncated so it cannot be verified from the provided snippets.",
   "missing_requirements": [
     {
-      "id": "REQ-7",
-      "requirement": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
-      "reason": "backend/main.mo is shown only partially and does not include any new public/anonymous query method (e.g., getPublicTraceabilityDetails) returning the trace payload or null-on-missing behavior; therefore the required backend API cannot be verified as implemented from the provided diff evidence.",
+      "id": "REQ-16",
+      "requirement": "Add backend support to return the full ordered processing sequence for a given Product Lot via a new query API.",
+      "reason": "Frontend calls `actor.getTraceChain(productLotId)` and renders OverallProcessSection, but the backend diff excerpt does not show any new query method that returns an ordered list of trace steps for a product lot, nor documented empty/null behavior.",
       "evidence": [
-        "backend/main.mo (truncated; no new public trace query method visible)"
+        "frontend/src/hooks/traceability/useTraceChain.ts (calls actor.getTraceChain(productLotId))",
+        "backend/main.mo (truncated; no getTraceChain implementation shown)"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "requirement": "Add backend query API to retrieve processing steps associated with a given Harvest Batch ID in a consistent order.",
+      "reason": "Frontend calls `actor.getHarvestBatchTrace(harvestBatchId)`, but the backend diff excerpt does not show any corresponding backend query method to supply this data in deterministic order.",
+      "evidence": [
+        "frontend/src/hooks/traceability/useTraceChain.ts (calls actor.getHarvestBatchTrace(harvestBatchId))",
+        "backend/main.mo (truncated; no getHarvestBatchTrace implementation shown)"
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "requirement": "Update the Processing Step creation UI dropdown to replace the option labeled \"Pressing\" with \"Cold Pressing\", and ensure creating a new step stores stepType text as \"Cold Pressing\".",
+      "reason": "The ProcessingStepPanel dropdown options are truncated right after \"Washing\", so the presence of a \"Cold Pressing\" option (and absence of \"Pressing\") and the stored value cannot be confirmed from the provided diff snippet.",
+      "evidence": [
+        "frontend/src/components/workflow/ProcessingStepPanel.tsx (SelectContent options truncated; handleSubmit stores stepType as selected string)"
       ]
     }
   ],
   "hallucinated_features": [
     {
-      "description": "QR code generation relies on a third-party QR Server API (external network call) instead of generating the QR code within the app.",
-      "reason": "REQ-9 asks to generate a QR code and provide a link/copy action, but does not request using an external QR generation service; the implementation hard-codes a third-party endpoint.",
+      "description": "Added a backend migration module that currently performs no migration (no-op run).",
+      "reason": "The BuildRequest prefers display-mapping over data migration for renaming “Pressing” and only adding migration logic if strictly necessary; the added file is not shown as required by any acceptance criteria and contains no functional migration.",
       "evidence": [
-        "frontend/src/components/trace/ProductLotShareDialog.tsx (api.qrserver.com URL)"
-      ]
-    },
-    {
-      "description": "Public trace page footer includes a 'Built with ❤️ using caffeine.ai' attribution link with UTM parameters.",
-      "reason": "No requirement requests adding a new footer attribution/marketing link or UTM tracking parameters; this is additional user-facing behavior beyond REQ-8/10.",
-      "evidence": [
-        "frontend/src/pages/PublicTracePage.tsx (footer with caffeine.ai link and UTM params)"
+        "backend/migration.mo"
       ]
     }
   ],
-  "confidence": 0.72,
+  "confidence": 0.62,
   "changed_files": [
     "backend/main.mo",
+    "backend/migration.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/App.tsx",
-    "frontend/src/components/trace/ProductLotShareDialog.tsx",
-    "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
-    "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+    "frontend/src/components/trace/OverallProcessSection.tsx",
+    "frontend/src/components/trace/TraceChainView.tsx",
+    "frontend/src/components/workflow/HarvestBatchPanel.tsx",
+    "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+    "frontend/src/components/workflow/ProductLotPanel.tsx",
+    "frontend/src/hooks/traceability/useTraceChain.ts",
     "frontend/src/pages/ProductLotDetailPage.tsx",
     "frontend/src/pages/PublicTracePage.tsx",
+    "frontend/src/utils/stepType.ts",
     "project_state.json"
   ]
 }

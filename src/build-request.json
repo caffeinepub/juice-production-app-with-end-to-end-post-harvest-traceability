@@ -1,97 +1,110 @@
 {
   "kind": "build_request",
-  "title": "Add public QR-shareable Product Lot trace view with animated loading",
+  "title": "Show full process sequence for batches and product lots; rename Pressing to Cold Pressing",
   "priority": "normal",
   "requirements": [
     {
-      "id": "REQ-7",
-      "text": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
+      "id": "REQ-14",
+      "text": "Update the Processing Step creation UI to use “Cold Pressing” instead of “Pressing” as the selectable step type, and ensure all user-facing text in the workflow reflects “Cold Pressing”.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "and change pressing to cold pressing"
+        ]
+      },
+      "acceptanceCriteria": [
+        "In the Processing Step form dropdown, the option labeled “Pressing” is replaced with “Cold Pressing”.",
+        "The Processing Step panel description text no longer mentions “pressing” and instead mentions “cold pressing” (English).",
+        "Creating a new processing step using the dropdown stores the stepType text as “Cold Pressing”."
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "text": "Ensure any processing step with stored stepType text equal to “Pressing” is displayed to users as “Cold Pressing” in all trace and workflow displays (without requiring a data migration).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "and change pressing to cold pressing"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Existing Processing Steps that have stepType exactly “Pressing” render as “Cold Pressing” anywhere stepType is shown (e.g., ProcessingStepPanel list, TraceChainView on signed-in pages, and TraceChainView on public trace page).",
+        "Processing Steps with other stepType values (e.g., Receiving, Washing, Filtering, Pasteurization, Bottling) continue to display unchanged."
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "Add backend support to return the full ordered processing sequence for a given Product Lot so the UI can show the overall process from Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling when those steps exist for the lot’s trace chain.",
       "target": "backend",
       "source": {
         "messageIds": [
-          "msg-4"
+          "msg-6"
         ],
         "quotes": [
-          "customer can see the detaiis via qr and the could be visible wihtout login."
+          "Prodcut lot need to add overall process"
         ]
       },
       "acceptanceCriteria": [
-        "Backend exposes a new query method (in backend/main.mo) that returns the same trace payload currently provided by traceProductLot (productLot, processingStep, inputBatches) for a given lotId.",
-        "The new public query does not require #user permission and does not trap for anonymous callers solely due to missing permissions.",
-        "Existing authenticated-only methods (e.g., createFacility/createHarvestBatch/createProcessingStep/createProductLot/createTraceEvent, and the existing traceProductLot) remain protected as they are today.",
-        "When a lotId does not exist (or the processing step is missing), the public query returns null (not a trap) consistent with traceProductLot’s current behavior."
+        "A new query API is available on the backend actor that, given a Product Lot ID, returns an ordered list representing the complete processing sequence associated with that lot (at minimum including step type and timestamps; include facility context if needed by the existing UI patterns).",
+        "The returned step order is consistent and deterministic (e.g., chronological by startedAt).",
+        "If a lot cannot be traced or has no associated steps, the API returns an empty list or null in a clearly documented way (consistent with existing traceProductLot/getPublicTraceabilityDetails nullability patterns)."
       ]
     },
     {
-      "id": "REQ-8",
-      "text": "Implement a public, no-login frontend page that can render Product Lot traceability details when opened via a shareable URL containing a Product Lot ID.",
+      "id": "REQ-17",
+      "text": "Update the signed-in Product Lot Details screen and the public trace page to display an “Overall Process” section that lists the full process sequence (e.g., Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling) in order, in addition to the existing per-step detail view.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-4"
+          "msg-6"
         ],
         "quotes": [
-          "add live Trace Product Lot qr share",
-          "customer can see the detaiis via qr and the could be visible wihtout login."
+          "Prodcut lot need to add overall process"
         ]
       },
       "acceptanceCriteria": [
-        "When the user is signed out and the URL contains a Product Lot ID parameter (e.g., publicLotId), the app renders a dedicated public trace page instead of the signed-out landing page.",
-        "The public trace page loads trace data via a new frontend hook that calls the new backend public query method and does not depend on authenticated identity.",
-        "The public trace page displays: product lot details, processing step details, and source harvest batch details using the existing TraceChainView visualization (or a composed equivalent).",
-        "If the Product Lot is not found, the public page shows a clear not-found state in English.",
-        "If the public trace call fails, the public page shows an error state in English with a retry action.",
-        "No changes are made to immutable frontend paths (including frontend/src/hooks/useActor.ts and frontend/src/hooks/useInternetIdentity.ts)."
+        "On ProductLotDetailPage, when trace data is available, an “Overall Process” section is shown with the ordered step types for the lot.",
+        "On PublicTracePage, when trace data is available, the same “Overall Process” section is shown (English).",
+        "Within the overall process list, “Pressing” is shown as “Cold Pressing” (per REQ-15).",
+        "If no process sequence is available for a lot, the UI shows a clear empty state message for the overall process section without breaking the existing trace rendering."
       ]
     },
     {
-      "id": "REQ-9",
-      "text": "Add a QR-share feature for Finished Product Lots that generates a QR code for the public trace URL and allows copying the public link.",
-      "target": "frontend",
+      "id": "REQ-18",
+      "text": "Add backend and frontend support to “showcase everything” for a Harvest Batch by displaying all related processing steps for that batch (e.g., Batch 1: Receiving, Washing, Cold Pressing, Filtering, Pasteurization, Bottling) in the workflow UI.",
+      "target": "both",
       "source": {
         "messageIds": [
-          "msg-4"
+          "msg-6"
         ],
         "quotes": [
-          "add live Trace Product Lot qr share"
+          "btach need to showcase everything",
+          "for ex",
+          "batch 1 - receiving, washing,  pressing, Filtering, Pasteurization, bottling"
         ]
       },
       "acceptanceCriteria": [
-        "On the authenticated Product Lot details screen (ProductLotDetailPage), provide a clearly labeled action (e.g., “Share via QR”) that opens a dialog/sheet with a QR code and the full public URL.",
-        "The share UI includes a “Copy link” control and confirms success in the UI (English).",
-        "The QR code encodes the same public URL format that the signed-out app can open to render the public trace page.",
-        "The share URL includes the Product Lot ID in a URL parameter name that the app recognizes (e.g., publicLotId)."
-      ]
-    },
-    {
-      "id": "REQ-10",
-      "text": "Add a lightweight animated loading visualization on the public trace page that shows a sourcing → processing → final product progression while data is being fetched.",
-      "target": "frontend",
-      "source": {
-        "messageIds": [
-          "msg-4"
-        ],
-        "quotes": [
-          "could be little animatic loading sourcing from, processing, and then final produc"
-        ]
-      },
-      "acceptanceCriteria": [
-        "While the public trace query is loading, the public trace page shows a simple animated progression with three labeled stages: “Sourcing”, “Processing”, and “Final Product”.",
-        "The loading visualization uses existing icons/styles (no new image assets required) and does not block rendering once data is available.",
-        "All user-facing labels in the animation are in English."
+        "A backend query API exists to retrieve the processing steps associated with a given Harvest Batch ID (directly or via trace linkages already stored), returned in a consistent order (e.g., by startedAt).",
+        "In the Harvest Batch workflow panel, selecting or expanding a batch shows a list of related processing steps for that batch, in order, using English step names.",
+        "In the displayed list for a batch, any stored “Pressing” step displays as “Cold Pressing”."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single-actor Motoko canister; place new logic in backend/main.mo.",
-    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, and anything under frontend/src/components/ui.",
-    "Public trace access must not require Internet Identity login.",
-    "Use English for any user-facing text added."
+    "Backend must remain a single Motoko actor in backend/main.mo; only add migration logic in backend/migration.mo if strictly necessary (prefer display-mapping over data migration for renaming “Pressing”).",
+    "Do not edit any files under frontend/src/components/ui or other paths listed in frontend.immutablePaths; compose existing UI components instead.",
+    "Use English for any user-facing text."
   ],
   "nonGoals": [
-    "Implementing true real-time updates (e.g., websockets) for public viewers.",
-    "Adding third-party authentication providers or external analytics.",
-    "Supporting QR code scanning inside the app (generation and share only)."
+    "Do not add new authentication providers or change the Internet Identity flow.",
+    "Do not introduce external databases or non-Motoko backend services.",
+    "Do not redesign the entire traceability data model beyond what is required to display the full process sequence for product lots and batches."
   ],
   "imageRequirements": {
     "required": [],

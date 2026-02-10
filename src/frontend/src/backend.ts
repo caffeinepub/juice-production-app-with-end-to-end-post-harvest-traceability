@@ -109,6 +109,12 @@ export interface TraceEvent {
     outputIds: Array<ID>;
     eventType: string;
 }
+export interface TraceStep {
+    stepId: ID;
+    stepType: string;
+    timestamp: Timestamp;
+    associatedRecordId: ID;
+}
 export interface ProductLot {
     id: ID;
     processingStepId: ID;
@@ -145,6 +151,7 @@ export interface UserProfile {
     organization?: string;
 }
 export interface TraceabilityDetails {
+    processingFacility: Facility;
     productLot: ProductLot;
     inputBatches: Array<HarvestBatch>;
     processingStep: ProcessingStep;
@@ -173,17 +180,20 @@ export interface backendInterface {
     getAllHarvestBatches(): Promise<Array<HarvestBatch>>;
     getAllProcessingSteps(): Promise<Array<ProcessingStep>>;
     getAllProductLots(): Promise<Array<ProductLot>>;
+    getAllTraceChains(): Promise<Array<TraceStep>>;
     getAllTraceEvents(): Promise<Array<TraceEvent>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
     getFacility(id: ID): Promise<Facility>;
     getHarvestBatch(id: ID): Promise<HarvestBatch>;
+    getHarvestBatchTrace(harvestBatchId: ID): Promise<Array<TraceStep>>;
     getProcessingStep(id: ID): Promise<ProcessingStep>;
     getProductLot(id: ID): Promise<ProductLot>;
     /**
      * / Public, unrestricted query API for anyone (including anonymous users) to fetch traceability details.
      */
     getPublicTraceabilityDetails(lotId: ID): Promise<TraceabilityDetails | null>;
+    getTraceChain(productLotId: ID): Promise<Array<TraceStep> | null>;
     getTraceEvent(id: ID): Promise<TraceEvent>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
@@ -193,7 +203,7 @@ export interface backendInterface {
      */
     traceProductLot(lotId: ID): Promise<TraceabilityDetails | null>;
 }
-import type { Facility as _Facility, FacilityType as _FacilityType, HarvestBatch as _HarvestBatch, ID as _ID, ProcessingStep as _ProcessingStep, ProductLot as _ProductLot, Timestamp as _Timestamp, TraceabilityDetails as _TraceabilityDetails, UserProfile as _UserProfile, UserRole as _UserRole } from "./declarations/backend.did.d.ts";
+import type { Facility as _Facility, FacilityType as _FacilityType, HarvestBatch as _HarvestBatch, ID as _ID, ProcessingStep as _ProcessingStep, ProductLot as _ProductLot, Timestamp as _Timestamp, TraceStep as _TraceStep, TraceabilityDetails as _TraceabilityDetails, UserProfile as _UserProfile, UserRole as _UserRole } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _initializeAccessControlWithSecret(arg0: string): Promise<void> {
@@ -364,6 +374,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getAllTraceChains(): Promise<Array<TraceStep>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllTraceChains();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllTraceChains();
+            return result;
+        }
+    }
     async getAllTraceEvents(): Promise<Array<TraceEvent>> {
         if (this.processError) {
             try {
@@ -434,6 +458,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getHarvestBatchTrace(arg0: ID): Promise<Array<TraceStep>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getHarvestBatchTrace(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getHarvestBatchTrace(arg0);
+            return result;
+        }
+    }
     async getProcessingStep(arg0: ID): Promise<ProcessingStep> {
         if (this.processError) {
             try {
@@ -474,6 +512,20 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getPublicTraceabilityDetails(arg0);
             return from_candid_opt_n20(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getTraceChain(arg0: ID): Promise<Array<TraceStep> | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTraceChain(arg0);
+                return from_candid_opt_n23(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getTraceChain(arg0);
+            return from_candid_opt_n23(this._uploadFile, this._downloadFile, result);
         }
     }
     async getTraceEvent(arg0: ID): Promise<TraceEvent> {
@@ -521,14 +573,14 @@ export class Backend implements backendInterface {
     async saveCallerUserProfile(arg0: UserProfile): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n23(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n24(this._uploadFile, this._downloadFile, arg0));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n23(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n24(this._uploadFile, this._downloadFile, arg0));
             return result;
         }
     }
@@ -576,6 +628,9 @@ function from_candid_opt_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
 }
 function from_candid_opt_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_TraceabilityDetails]): TraceabilityDetails | null {
     return value.length === 0 ? null : from_candid_TraceabilityDetails_n21(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [Array<_TraceStep>]): Array<TraceStep> | null {
+    return value.length === 0 ? null : value[0];
 }
 function from_candid_record_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: _ID;
@@ -626,15 +681,18 @@ function from_candid_record_n16(_uploadFile: (file: ExternalBlob) => Promise<Uin
     };
 }
 function from_candid_record_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    processingFacility: _Facility;
     productLot: _ProductLot;
     inputBatches: Array<_HarvestBatch>;
     processingStep: _ProcessingStep;
 }): {
+    processingFacility: Facility;
     productLot: ProductLot;
     inputBatches: Array<HarvestBatch>;
     processingStep: ProcessingStep;
 } {
     return {
+        processingFacility: from_candid_Facility_n6(_uploadFile, _downloadFile, value.processingFacility),
         productLot: value.productLot,
         inputBatches: value.inputBatches,
         processingStep: from_candid_ProcessingStep_n11(_uploadFile, _downloadFile, value.processingStep)
@@ -693,13 +751,13 @@ function from_candid_vec_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Ar
 function to_candid_FacilityType_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: FacilityType): _FacilityType {
     return to_candid_variant_n4(_uploadFile, _downloadFile, value);
 }
-function to_candid_UserProfile_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserProfile): _UserProfile {
-    return to_candid_record_n24(_uploadFile, _downloadFile, value);
+function to_candid_UserProfile_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserProfile): _UserProfile {
+    return to_candid_record_n25(_uploadFile, _downloadFile, value);
 }
 function to_candid_UserRole_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
     return to_candid_variant_n2(_uploadFile, _downloadFile, value);
 }
-function to_candid_record_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function to_candid_record_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     name: string;
     email?: string;
     organization?: string;

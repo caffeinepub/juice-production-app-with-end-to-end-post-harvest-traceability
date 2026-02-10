@@ -27,6 +27,12 @@ export interface TraceEvent {
     outputIds: Array<ID>;
     eventType: string;
 }
+export interface TraceStep {
+    stepId: ID;
+    stepType: string;
+    timestamp: Timestamp;
+    associatedRecordId: ID;
+}
 export interface ProductLot {
     id: ID;
     processingStepId: ID;
@@ -63,6 +69,7 @@ export interface UserProfile {
     organization?: string;
 }
 export interface TraceabilityDetails {
+    processingFacility: Facility;
     productLot: ProductLot;
     inputBatches: Array<HarvestBatch>;
     processingStep: ProcessingStep;
@@ -90,17 +97,20 @@ export interface backendInterface {
     getAllHarvestBatches(): Promise<Array<HarvestBatch>>;
     getAllProcessingSteps(): Promise<Array<ProcessingStep>>;
     getAllProductLots(): Promise<Array<ProductLot>>;
+    getAllTraceChains(): Promise<Array<TraceStep>>;
     getAllTraceEvents(): Promise<Array<TraceEvent>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
     getFacility(id: ID): Promise<Facility>;
     getHarvestBatch(id: ID): Promise<HarvestBatch>;
+    getHarvestBatchTrace(harvestBatchId: ID): Promise<Array<TraceStep>>;
     getProcessingStep(id: ID): Promise<ProcessingStep>;
     getProductLot(id: ID): Promise<ProductLot>;
     /**
      * / Public, unrestricted query API for anyone (including anonymous users) to fetch traceability details.
      */
     getPublicTraceabilityDetails(lotId: ID): Promise<TraceabilityDetails | null>;
+    getTraceChain(productLotId: ID): Promise<Array<TraceStep> | null>;
     getTraceEvent(id: ID): Promise<TraceEvent>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;

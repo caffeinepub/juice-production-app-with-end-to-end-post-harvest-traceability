@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { useGetAllHarvestBatches, useCreateHarvestBatch } from '../../hooks/traceability/useHarvestBatches';
 import { useGetAllFacilities } from '../../hooks/traceability/useFacilities';
+import { useGetHarvestBatchTrace } from '../../hooks/traceability/useTraceChain';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Sprout } from 'lucide-react';
+import { Plus, Sprout, ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import LoadingState from '../common/LoadingState';
 import ErrorState from '../common/ErrorState';
 import { formatTimestamp } from '../../lib/time';
+import { displayStepType } from '../../utils/stepType';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 export default function HarvestBatchPanel() {
   const { data: batches, isLoading, error, refetch } = useGetAllHarvestBatches();
@@ -22,6 +25,7 @@ export default function HarvestBatchPanel() {
   const [quantity, setQuantity] = useState('');
   const [harvestedOn, setHarvestedOn] = useState('');
   const [facilityId, setFacilityId] = useState('');
+  const [expandedBatchId, setExpandedBatchId] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +68,7 @@ export default function HarvestBatchPanel() {
               <Sprout className="h-5 w-5" />
               Harvest Batches
             </CardTitle>
-            <CardDescription>Record incoming fruit and produce</CardDescription>
+            <CardDescription>Record raw materials from farms and suppliers</CardDescription>
           </div>
           <Button onClick={() => setShowForm(!showForm)} size="sm" variant={showForm ? 'outline' : 'default'}>
             <Plus className="mr-2 h-4 w-4" />
@@ -84,7 +88,7 @@ export default function HarvestBatchPanel() {
                   id="crop-type"
                   value={cropType}
                   onChange={(e) => setCropType(e.target.value)}
-                  placeholder="e.g., Oranges, Apples"
+                  placeholder="e.g., Oranges"
                   required
                 />
               </div>
@@ -117,11 +121,11 @@ export default function HarvestBatchPanel() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="facility">
+                <Label htmlFor="batch-facility">
                   Facility <span className="text-destructive">*</span>
                 </Label>
                 <Select value={facilityId} onValueChange={setFacilityId}>
-                  <SelectTrigger id="facility">
+                  <SelectTrigger id="batch-facility">
                     <SelectValue placeholder="Select facility" />
                   </SelectTrigger>
                   <SelectContent>
@@ -150,24 +154,78 @@ export default function HarvestBatchPanel() {
         {batches && batches.length > 0 && (
           <div className="space-y-2">
             {batches.map((batch) => (
-              <div
+              <BatchItem
                 key={batch.id}
-                className="flex items-center justify-between rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/50"
-              >
-                <div>
-                  <p className="font-medium text-foreground">
-                    {batch.cropType} - {batch.quantity} kg
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Harvested: {formatTimestamp(batch.harvestedOn)}
-                  </p>
-                </div>
-                <Badge variant="outline">ID: {batch.id}</Badge>
-              </div>
+                batch={batch}
+                isExpanded={expandedBatchId === batch.id}
+                onToggle={() => setExpandedBatchId(expandedBatchId === batch.id ? null : batch.id)}
+              />
             ))}
           </div>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+interface BatchItemProps {
+  batch: any;
+  isExpanded: boolean;
+  onToggle: () => void;
+}
+
+function BatchItem({ batch, isExpanded, onToggle }: BatchItemProps) {
+  const { data: traceSteps, isLoading } = useGetHarvestBatchTrace(batch.id);
+
+  return (
+    <Collapsible open={isExpanded} onOpenChange={onToggle}>
+      <div className="rounded-lg border border-border bg-card transition-colors hover:bg-accent/50">
+        <CollapsibleTrigger asChild>
+          <button className="flex w-full items-center justify-between p-3 text-left">
+            <div className="flex-1">
+              <p className="font-medium text-foreground">
+                {batch.cropType} - {batch.quantity} kg
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Harvested: {formatTimestamp(batch.harvestedOn)}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline">ID: {batch.id}</Badge>
+              {isExpanded ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              )}
+            </div>
+          </button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="border-t border-border bg-muted/30 p-3">
+            <p className="mb-2 text-sm font-medium text-foreground">Related Processing Steps:</p>
+            {isLoading && (
+              <p className="text-sm text-muted-foreground">Loading processing steps...</p>
+            )}
+            {!isLoading && traceSteps && traceSteps.length === 0 && (
+              <p className="text-sm text-muted-foreground">No processing steps yet for this batch.</p>
+            )}
+            {!isLoading && traceSteps && traceSteps.length > 0 && (
+              <div className="space-y-1">
+                {traceSteps.map((step, index) => (
+                  <div key={`${step.stepId}-${index}`} className="flex items-center gap-2 text-sm">
+                    <Badge variant="secondary" className="text-xs">
+                      {displayStepType(step.stepType)}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {formatTimestamp(step.timestamp)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 }

@@ -6,9 +6,12 @@ import Time "mo:core/Time";
 import Principal "mo:core/Principal";
 import Order "mo:core/Order";
 import Int "mo:core/Int";
+import List "mo:core/List";
+import Migration "migration";
 import MixinAuthorization "authorization/MixinAuthorization";
 import AccessControl "authorization/access-control";
 
+(with migration = Migration.run)
 actor {
   // Initialize the user system state
   let accessControlState = AccessControl.initState();
@@ -86,7 +89,15 @@ actor {
   public type TraceabilityDetails = {
     productLot : ProductLot;
     processingStep : ProcessingStep;
+    processingFacility : Facility;
     inputBatches : [HarvestBatch];
+  };
+
+  public type TraceStep = {
+    stepType : Text;
+    stepId : ID;
+    associatedRecordId : ID;
+    timestamp : Timestamp;
   };
 
   // Persistent storage
@@ -396,26 +407,172 @@ actor {
         switch (processingSteps.get(productLot.processingStepId)) {
           case (null) { null };
           case (?processingStep) {
-            let inputBatches = processingStep.inputBatchIds.values().map(
-              func(batchId) { harvestBatches.get(batchId) }
-            ).filter(
-              func(batchOption) { switch (batchOption) { case (null) { false }; case (_) { true } } }
-            ).map(
-              func(batchOption) {
-                switch (batchOption) {
-                  case (null) { Runtime.trap("Unexpected null batch in filter") };
-                  case (?batch) { batch };
+            switch (facilities.get(processingStep.facilityId)) {
+              case (null) { null };
+              case (?facility) {
+                let inputBatches = processingStep.inputBatchIds.values().map(
+                  func(batchId) { harvestBatches.get(batchId) }
+                ).filter(
+                  func(batchOption) { switch (batchOption) { case (null) { false }; case (_) { true } } }
+                ).map(
+                  func(batchOption) {
+                    switch (batchOption) {
+                      case (null) { Runtime.trap("Unexpected null batch in filter") };
+                      case (?batch) { batch };
+                    };
+                  }
+                ).toArray();
+                ?{
+                  productLot;
+                  processingStep;
+                  processingFacility = facility;
+                  inputBatches;
                 };
-              }
-            ).toArray();
-            ?{
-              productLot;
-              processingStep;
-              inputBatches;
+              };
             };
           };
         };
       };
+    };
+  };
+
+  public query ({ caller }) func getTraceChain(productLotId : ID) : async ?[TraceStep] {
+    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+      Runtime.trap("Unauthorized: Only users can retrieve trace chains");
+    };
+    getTraceChainInternal(productLotId);
+  };
+
+  func getTraceChainInternal(productLotId : ID) : ?[TraceStep] {
+    let traceSteps = List.empty<TraceStep>();
+
+    // Get the product lot to start the chain
+    let maybeLot = productLots.get(productLotId);
+    switch (maybeLot) {
+      case (null) { return null };
+      case (?lot) {
+        // Start with bottling (product lot)
+        traceSteps.add({
+          stepType = "Bottling";
+          stepId = lot.processingStepId;
+          associatedRecordId = lot.id;
+          timestamp = lot.manufacturedAt;
+        });
+
+        // Add the processing step for this lot
+        let maybeProcessingStep = processingSteps.get(lot.processingStepId);
+        switch (maybeProcessingStep) {
+          case (?processingStep) {
+            // Map processing step type to standard step types
+            let mappedStepType = mapProcessingStepType(processingStep.stepType);
+            traceSteps.add({
+              stepType = mappedStepType;
+              stepId = processingStep.id;
+              associatedRecordId = processingStep.id;
+              timestamp = processingStep.startedAt;
+            });
+          };
+          case (null) {};
+        };
+      };
+    };
+
+    ?traceSteps.toArray();
+  };
+
+  public shared ({ caller }) func getHarvestBatchTrace(harvestBatchId : ID) : async [TraceStep] {
+    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+      Runtime.trap("Unauthorized: Only users can retrieve harvest batch trace");
+    };
+    getHarvestBatchTraceInternal(harvestBatchId);
+  };
+
+  func getHarvestBatchTraceInternal(harvestBatchId : ID) : [TraceStep] {
+    let traceSteps = List.empty<TraceStep>();
+
+    // Start with the initial "Receiving" step for the harvest batch
+    traceSteps.add({
+      stepType = "Receiving";
+      stepId = harvestBatchId;
+      associatedRecordId = harvestBatchId;
+      timestamp = getHarvestBatchTimestamp(harvestBatchId);
+    });
+
+    for ((_, processingStep) in processingSteps.entries()) {
+      if (containsStage(processingStep.inputBatchIds, harvestBatchId)) {
+        let mappedStepType = mapProcessingStepType(processingStep.stepType);
+        traceSteps.add({
+          stepType = mappedStepType;
+          stepId = processingStep.id;
+          associatedRecordId = processingStep.id;
+          timestamp = processingStep.startedAt;
+        });
+      };
+    };
+
+    for ((_, lot) in productLots.entries()) {
+      if (containsProcessingStep(lot, harvestBatchId)) {
+        traceSteps.add({
+          stepType = "Bottling";
+          stepId = lot.processingStepId;
+          associatedRecordId = lot.id;
+          timestamp = lot.manufacturedAt;
+        });
+      };
+    };
+
+    traceSteps.toArray();
+  };
+
+  public query ({ caller }) func getAllTraceChains() : async [TraceStep] {
+    let allTraceSteps = List.empty<[TraceStep]>();
+
+    for ((_, lot) in productLots.entries()) {
+      let traceChain = getTraceChainInternal(lot.id);
+      switch (traceChain) {
+        case (?chain) { allTraceSteps.add(chain) };
+        case (null) {};
+      };
+    };
+
+    allTraceSteps.toArray().flatten();
+  };
+
+  func mapProcessingStepType(stepType : Text) : Text {
+    switch (stepType) {
+      case ("Washing") { "Washing" };
+      case ("Cold Pressing") { "Cold Pressing" };
+      case ("Filtering") { "Filtering" };
+      case ("Pasteurization") { "Pasteurization" };
+      case ("Bottling") { "Bottling" };
+      case ("Receiving") { "Receiving" };
+      case (_) { "Processing Step" };
+    };
+  };
+
+  func containsStage(array : [ID], value : Text) : Bool {
+    for (item in array.values()) {
+      if (item == value) { return true };
+    };
+    false;
+  };
+
+  func containsProcessingStep(lot : ProductLot, harvestBatchId : Text) : Bool {
+    switch (processingSteps.get(lot.processingStepId)) {
+      case (?processingStep) {
+        for (inputId in processingStep.inputBatchIds.values()) {
+          if (inputId == harvestBatchId) { return true };
+        };
+        false;
+      };
+      case (null) { false };
+    };
+  };
+
+  func getHarvestBatchTimestamp(harvestBatchId : ID) : Timestamp {
+    switch (harvestBatches.get(harvestBatchId)) {
+      case (?batch) { batch.harvestedOn };
+      case (null) { Time.now() };
     };
   };
 };

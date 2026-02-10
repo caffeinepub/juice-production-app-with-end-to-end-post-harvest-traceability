@@ -1,17 +1,24 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowRight, Sprout, Factory, Package } from 'lucide-react';
+import { ArrowRight, Sprout, Factory, Package, MapPin, Building2 } from 'lucide-react';
 import { formatTimestamp } from '../../lib/time';
-import type { HarvestBatch, ProcessingStep, ProductLot } from '../../backend';
+import { displayStepType } from '../../utils/stepType';
+import type { TraceabilityDetails } from '../../backend';
 
 interface TraceChainViewProps {
-  productLot: ProductLot;
-  processingStep: ProcessingStep;
-  inputBatches: HarvestBatch[];
+  productLot: TraceabilityDetails['productLot'];
+  processingStep: TraceabilityDetails['processingStep'];
+  processingFacility: TraceabilityDetails['processingFacility'];
+  inputBatches: TraceabilityDetails['inputBatches'];
 }
 
-export default function TraceChainView({ productLot, processingStep, inputBatches }: TraceChainViewProps) {
+export default function TraceChainView({ 
+  productLot, 
+  processingStep, 
+  processingFacility,
+  inputBatches 
+}: TraceChainViewProps) {
   return (
     <div className="space-y-6">
       <Card className="border-2 border-primary/20">
@@ -54,21 +61,90 @@ export default function TraceChainView({ productLot, processingStep, inputBatche
             Processing Step
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-muted-foreground">Step Type:</span>
-            <span className="font-semibold text-foreground">{processingStep.stepType}</span>
+            <span className="font-semibold text-foreground">{displayStepType(processingStep.stepType)}</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">Started:</span>
-            <span className="text-sm text-foreground">{formatTimestamp(processingStep.startedAt)}</span>
-          </div>
-          {processingStep.completedAt && (
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-muted-foreground">Completed:</span>
-              <span className="text-sm text-foreground">{formatTimestamp(processingStep.completedAt)}</span>
+          
+          <Separator />
+          
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Building2 className="h-4 w-4" />
+              <span>Facility</span>
             </div>
+            <div className="pl-6 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Name:</span>
+                <span className="text-sm font-medium text-foreground">{processingFacility.name}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Location:</span>
+                <span className="text-sm text-foreground flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  {processingFacility.location}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <Separator />
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-muted-foreground">Started:</span>
+              <span className="text-sm text-foreground">{formatTimestamp(processingStep.startedAt)}</span>
+            </div>
+            {processingStep.completedAt && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-muted-foreground">Completed:</span>
+                <span className="text-sm text-foreground">{formatTimestamp(processingStep.completedAt)}</span>
+              </div>
+            )}
+          </div>
+
+          <Separator />
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-muted-foreground">Inputs:</span>
+              <Badge variant="secondary">{processingStep.inputBatchIds.length} batch(es)</Badge>
+            </div>
+            {processingStep.inputBatchIds.length > 0 && (
+              <div className="pl-6 space-y-1">
+                {processingStep.inputBatchIds.map((batchId) => (
+                  <div key={batchId} className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">•</span>
+                    <Badge variant="outline" className="text-xs">{batchId}</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {processingStep.outputBatchIds.length > 0 && (
+            <>
+              <Separator />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-muted-foreground">Outputs:</span>
+                  <Badge variant="secondary">{processingStep.outputBatchIds.length} batch(es)</Badge>
+                </div>
+                <div className="pl-6 space-y-1">
+                  {processingStep.outputBatchIds.map((batchId) => (
+                    <div key={batchId} className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">•</span>
+                      <Badge variant="outline" className="text-xs">{batchId}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
+
+          <Separator />
+
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-muted-foreground">Step ID:</span>
             <Badge variant="outline">{processingStep.id}</Badge>

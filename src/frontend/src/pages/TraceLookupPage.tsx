@@ -69,6 +69,7 @@ export default function TraceLookupPage({ onViewLot }: TraceLookupPageProps) {
             <TraceChainView
               productLot={traceData.productLot}
               processingStep={traceData.processingStep}
+              processingFacility={traceData.processingFacility}
               inputBatches={traceData.inputBatches}
             />
           )}

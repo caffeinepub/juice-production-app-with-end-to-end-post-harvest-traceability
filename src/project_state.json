@@ -1,10 +1,11 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 5,
+  "projectStateVersion": 9,
   "summary": "Juice app focused on end-to-end post-harvest traceability from harvesting through processing to final product.",
   "architectural_notes": [
     "Core domain requires end-to-end traceability (events/steps) from post-harvest handling through processing/batching to final packaged product.",
-    "Support a public, unauthenticated traceability read-only view (e.g., via QR link) for Finished Product Lots while keeping write actions authenticated."
+    "Support a public, unauthenticated traceability read-only view (e.g., via QR link) for Finished Product Lots while keeping write actions authenticated.",
+    "UI/trace step type naming should prefer “Cold Pressing” over “Pressing” when presenting processing steps, and the overall process sequence should be clearly summarized for a batch/product lot."
   ],
   "known_issues": [],
   "isFixRequest": false,
@@ -72,6 +73,54 @@
         "REQ-10"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-update-the-trace-rendering-ui-to-showcase-processing-step-details-e-g-washing-cold-pressing-bottling-and-display-all-available-processing-step-fields-in-both-the-signed-in-product-lot-details-screen-and-the-public-trace-page",
+      "title": "Update the trace rendering UI to showcase Processing Step details (e.g., Washing, Cold Pressing, Bottling) and display all available Processing Step fields in both the signed-in Product Lot Details screen and the public trace page.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-processing-step-detail-display-remains-consistent-with-the-workflow-step-types-offered-in-the-app-e-g-receiving-washing-pressing-filtering-pasteurization-bottling-and-correctly-renders-any-custom-step-type-text-stored-in-processingstep-steptype",
+      "title": "Ensure Processing Step detail display remains consistent with the workflow step types offered in the app (e.g., Receiving, Washing, Pressing, Filtering, Pasteurization, Bottling) and correctly renders any custom step type text stored in `ProcessingStep.stepType`.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-processing-step-creation-ui-to-use-cold-pressing-instead-of-pressing-as-the-selectable-step-type-and-ensure-all-user-facing-text-in-the-workflow-reflects-cold-pressing",
+      "title": "Update the Processing Step creation UI to use “Cold Pressing” instead of “Pressing” as the selectable step type, and ensure all user-facing text in the workflow reflects “Cold Pressing”.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-any-processing-step-with-stored-steptype-text-equal-to-pressing-is-displayed-to-users-as-cold-pressing-in-all-trace-and-workflow-displays-without-requiring-a-data-migration",
+      "title": "Ensure any processing step with stored stepType text equal to “Pressing” is displayed to users as “Cold Pressing” in all trace and workflow displays (without requiring a data migration).",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-signed-in-product-lot-details-screen-and-the-public-trace-page-to-display-an-overall-process-section-that-lists-the-full-process-sequence-e-g-receiving-washing-cold-pressing-filtering-pasteurization-bottling-in-order-in-addition-to-the-existing-per-step-detail-view",
+      "title": "Update the signed-in Product Lot Details screen and the public trace page to display an “Overall Process” section that lists the full process sequence (e.g., Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling) in order, in addition to the existing per-step detail view.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-backend-and-frontend-support-to-showcase-everything-for-a-harvest-batch-by-displaying-all-related-processing-steps-for-that-batch-e-g-batch-1-receiving-washing-cold-pressing-filtering-pasteurization-bottling-in-the-workflow-ui",
+      "title": "Add backend and frontend support to “showcase everything” for a Harvest Batch by displaying all related processing steps for that batch (e.g., Batch 1: Receiving, Washing, Cold Pressing, Filtering, Pasteurization, Bottling) in the workflow UI.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -106,6 +155,34 @@
       "summary": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
       "reqIds": [
         "REQ-7"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Show detailed Processing Steps (e.g., washing, cold pressing, bottling) throughout the trace view and within Finished Product Lot Details screens",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Extend the traceability detail payload returned by `traceProductLot` and `getPublicTraceabilityDetails` to include the related Facility details needed to fully display Processing Step information (so the public trace page can display facility context without requiring authenticated facility queries).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Update Product Lot and Batch trace views to showcase the full end-to-end process sequence (e.g., Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling) and rename the displayed step type from “Pressing” to “Cold Pressing”.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Add backend support to return the full ordered processing sequence for a given Product Lot so the UI can show the overall process from Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling when those steps exist for the lot’s trace chain.",
+      "reqIds": [
+        "REQ-16"
       ],
       "status": "pending"
     }

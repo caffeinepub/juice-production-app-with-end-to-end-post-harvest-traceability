@@ -1,13 +1,13 @@
 # Specification
 
 ## Summary
-**Goal:** Enable a public, QR-shareable traceability view for Finished Product Lots that works without Internet Identity login, including a simple animated loading indicator.
+**Goal:** Show the full ordered processing sequence for Harvest Batches and Product Lots, and rename “Pressing” to “Cold Pressing” throughout the workflow and trace UI.
 
 **Planned changes:**
-- Backend: add a new anonymous-friendly query method in `backend/main.mo` to fetch the same trace payload as the existing authenticated trace (productLot, processingStep, inputBatches) by `lotId`, returning `null` when not found/missing.
-- Frontend: add a dedicated public trace page that renders when opened via a shareable URL containing a Product Lot ID parameter (e.g., `publicLotId`), and fetches data via a new no-auth hook calling the new backend public query.
-- Frontend: add a “Share via QR” action on the authenticated Product Lot detail screen that opens a dialog/sheet with a QR code for the public trace URL plus a “Copy link” control with English success feedback.
-- Frontend: add a lightweight animated loading visualization on the public trace page showing “Sourcing” → “Processing” → “Final Product” while data loads, using existing icons/styles.
-- Frontend: add clear English not-found and error-with-retry states for the public trace page.
+- Update the Processing Step creation UI to use “Cold Pressing” instead of “Pressing”, including all related user-facing text, and store new steps with stepType “Cold Pressing”.
+- Add frontend display-mapping so any existing stepType stored as “Pressing” renders as “Cold Pressing” across all trace/workflow views (without data migration).
+- Add a backend query API to return the full, ordered processing sequence for a given Product Lot ID (deterministic ordering, e.g., by startedAt; empty/null when unavailable).
+- Update Product Lot Details (signed-in) and the public trace page to include an “Overall Process” section that lists the ordered step types with an empty state when no sequence is available.
+- Add backend and frontend support to retrieve and display all related processing steps for a Harvest Batch in the workflow UI (“showcase everything”), ordered consistently and using the “Cold Pressing” display name where applicable.
 
-**User-visible outcome:** A user can share a Finished Product Lot via a QR code/link, and anyone with the URL can open a public page (no login) to view the lot’s trace chain with an animated loading indicator and clear error/not-found handling.
+**User-visible outcome:** Users can see an “Overall Process” sequence for product lots on both signed-in and public trace pages, see all related steps for a harvest batch in the workflow, and “Pressing” is consistently presented as “Cold Pressing” everywhere.

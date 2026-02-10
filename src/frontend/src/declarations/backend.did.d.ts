@@ -64,7 +64,14 @@ export interface TraceEvent {
   'outputIds' : Array<ID>,
   'eventType' : string,
 }
+export interface TraceStep {
+  'stepId' : ID,
+  'stepType' : string,
+  'timestamp' : Timestamp,
+  'associatedRecordId' : ID,
+}
 export interface TraceabilityDetails {
+  'processingFacility' : Facility,
   'productLot' : ProductLot,
   'inputBatches' : Array<HarvestBatch>,
   'processingStep' : ProcessingStep,
@@ -96,11 +103,13 @@ export interface _SERVICE {
   'getAllHarvestBatches' : ActorMethod<[], Array<HarvestBatch>>,
   'getAllProcessingSteps' : ActorMethod<[], Array<ProcessingStep>>,
   'getAllProductLots' : ActorMethod<[], Array<ProductLot>>,
+  'getAllTraceChains' : ActorMethod<[], Array<TraceStep>>,
   'getAllTraceEvents' : ActorMethod<[], Array<TraceEvent>>,
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getFacility' : ActorMethod<[ID], Facility>,
   'getHarvestBatch' : ActorMethod<[ID], HarvestBatch>,
+  'getHarvestBatchTrace' : ActorMethod<[ID], Array<TraceStep>>,
   'getProcessingStep' : ActorMethod<[ID], ProcessingStep>,
   'getProductLot' : ActorMethod<[ID], ProductLot>,
   /**
@@ -110,6 +119,7 @@ export interface _SERVICE {
     [ID],
     [] | [TraceabilityDetails]
   >,
+  'getTraceChain' : ActorMethod<[ID], [] | [Array<TraceStep>]>,
   'getTraceEvent' : ActorMethod<[ID], TraceEvent>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'isCallerAdmin' : ActorMethod<[], boolean>,

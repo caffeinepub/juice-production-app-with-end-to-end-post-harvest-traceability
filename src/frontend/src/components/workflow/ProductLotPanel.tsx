@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import LoadingState from '../common/LoadingState';
 import ErrorState from '../common/ErrorState';
 import { formatTimestamp } from '../../lib/time';
+import { displayStepType } from '../../utils/stepType';
 
 interface ProductLotPanelProps {
   onViewLot: (lotId: string) => void;
@@ -111,7 +112,7 @@ export default function ProductLotPanel({ onViewLot }: ProductLotPanelProps) {
                   <SelectContent>
                     {steps?.map((step) => (
                       <SelectItem key={step.id} value={step.id}>
-                        {step.stepType} (ID: {step.id})
+                        {displayStepType(step.stepType)} (ID: {step.id})
                       </SelectItem>
                     ))}
                   </SelectContent>

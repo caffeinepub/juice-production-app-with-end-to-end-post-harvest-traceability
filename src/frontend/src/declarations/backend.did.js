@@ -60,6 +60,12 @@ export const ProductLot = IDL.Record({
   'facilityId' : ID,
   'quantity' : IDL.Float64,
 });
+export const TraceStep = IDL.Record({
+  'stepId' : ID,
+  'stepType' : IDL.Text,
+  'timestamp' : Timestamp,
+  'associatedRecordId' : ID,
+});
 export const TraceEvent = IDL.Record({
   'id' : ID,
   'createdAt' : Timestamp,
@@ -75,6 +81,7 @@ export const UserProfile = IDL.Record({
   'organization' : IDL.Opt(IDL.Text),
 });
 export const TraceabilityDetails = IDL.Record({
+  'processingFacility' : Facility,
   'productLot' : ProductLot,
   'inputBatches' : IDL.Vec(HarvestBatch),
   'processingStep' : ProcessingStep,
@@ -105,11 +112,13 @@ export const idlService = IDL.Service({
   'getAllHarvestBatches' : IDL.Func([], [IDL.Vec(HarvestBatch)], ['query']),
   'getAllProcessingSteps' : IDL.Func([], [IDL.Vec(ProcessingStep)], ['query']),
   'getAllProductLots' : IDL.Func([], [IDL.Vec(ProductLot)], ['query']),
+  'getAllTraceChains' : IDL.Func([], [IDL.Vec(TraceStep)], ['query']),
   'getAllTraceEvents' : IDL.Func([], [IDL.Vec(TraceEvent)], ['query']),
   'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
   'getFacility' : IDL.Func([ID], [Facility], ['query']),
   'getHarvestBatch' : IDL.Func([ID], [HarvestBatch], ['query']),
+  'getHarvestBatchTrace' : IDL.Func([ID], [IDL.Vec(TraceStep)], []),
   'getProcessingStep' : IDL.Func([ID], [ProcessingStep], ['query']),
   'getProductLot' : IDL.Func([ID], [ProductLot], ['query']),
   'getPublicTraceabilityDetails' : IDL.Func(
@@ -117,6 +126,7 @@ export const idlService = IDL.Service({
       [IDL.Opt(TraceabilityDetails)],
       ['query'],
     ),
+  'getTraceChain' : IDL.Func([ID], [IDL.Opt(IDL.Vec(TraceStep))], ['query']),
   'getTraceEvent' : IDL.Func([ID], [TraceEvent], ['query']),
   'getUserProfile' : IDL.Func(
       [IDL.Principal],
@@ -183,6 +193,12 @@ export const idlFactory = ({ IDL }) => {
     'facilityId' : ID,
     'quantity' : IDL.Float64,
   });
+  const TraceStep = IDL.Record({
+    'stepId' : ID,
+    'stepType' : IDL.Text,
+    'timestamp' : Timestamp,
+    'associatedRecordId' : ID,
+  });
   const TraceEvent = IDL.Record({
     'id' : ID,
     'createdAt' : Timestamp,
@@ -198,6 +214,7 @@ export const idlFactory = ({ IDL }) => {
     'organization' : IDL.Opt(IDL.Text),
   });
   const TraceabilityDetails = IDL.Record({
+    'processingFacility' : Facility,
     'productLot' : ProductLot,
     'inputBatches' : IDL.Vec(HarvestBatch),
     'processingStep' : ProcessingStep,
@@ -236,11 +253,13 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getAllProductLots' : IDL.Func([], [IDL.Vec(ProductLot)], ['query']),
+    'getAllTraceChains' : IDL.Func([], [IDL.Vec(TraceStep)], ['query']),
     'getAllTraceEvents' : IDL.Func([], [IDL.Vec(TraceEvent)], ['query']),
     'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
     'getFacility' : IDL.Func([ID], [Facility], ['query']),
     'getHarvestBatch' : IDL.Func([ID], [HarvestBatch], ['query']),
+    'getHarvestBatchTrace' : IDL.Func([ID], [IDL.Vec(TraceStep)], []),
     'getProcessingStep' : IDL.Func([ID], [ProcessingStep], ['query']),
     'getProductLot' : IDL.Func([ID], [ProductLot], ['query']),
     'getPublicTraceabilityDetails' : IDL.Func(
@@ -248,6 +267,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(TraceabilityDetails)],
         ['query'],
       ),
+    'getTraceChain' : IDL.Func([ID], [IDL.Opt(IDL.Vec(TraceStep))], ['query']),
     'getTraceEvent' : IDL.Func([ID], [TraceEvent], ['query']),
     'getUserProfile' : IDL.Func(
         [IDL.Principal],

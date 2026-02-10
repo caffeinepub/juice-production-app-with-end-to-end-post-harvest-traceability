@@ -1,83 +1,104 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-09T23:59:12.639Z",
+  "generatedAt": "2026-02-10T08:14:19.908Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 4,
-    "implemented": 3,
+    "total": 5,
+    "implemented": 4,
     "items": [
       {
-        "id": "REQ-10",
-        "summary": "Add a lightweight animated loading visualization on the public trace page that shows a sourcing → processing → final product progression while data is being fetched.",
+        "id": "REQ-14",
+        "summary": "Update the Processing Step creation UI to use “Cold Pressing” instead of “Pressing” as the selectable step type, and ensure all user-facing text in the workflow reflects “Cold Pressing”.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
-          "frontend/src/pages/PublicTracePage.tsx"
+          "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+          "frontend/src/utils/stepType.ts"
         ],
         "matchedFiles": [
-          "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
-          "frontend/src/pages/PublicTracePage.tsx"
+          "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+          "frontend/src/utils/stepType.ts"
         ]
       },
       {
-        "id": "REQ-7",
-        "summary": "Add a backend query API that allows unauthenticated (anonymous) users to retrieve traceability details for a Finished Product Lot by lot ID, without requiring Internet Identity login.",
+        "id": "REQ-15",
+        "summary": "Ensure any processing step with stored stepType text equal to “Pressing” is displayed to users as “Cold Pressing” in all trace and workflow displays (without requiring a data migration).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/utils/stepType.ts",
+          "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+          "frontend/src/components/trace/TraceChainView.tsx",
+          "frontend/src/components/workflow/ProductLotPanel.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/utils/stepType.ts",
+          "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+          "frontend/src/components/trace/TraceChainView.tsx",
+          "frontend/src/components/workflow/ProductLotPanel.tsx"
+        ]
+      },
+      {
+        "id": "REQ-16",
+        "summary": "Add backend support to return the full ordered processing sequence for a given Product Lot so the UI can show the overall process from Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling when those steps exist for the lot’s trace chain.",
         "status": "unknown",
         "plannedFiles": [],
         "matchedFiles": []
       },
       {
-        "id": "REQ-8",
-        "summary": "Implement a public, no-login frontend page that can render Product Lot traceability details when opened via a shareable URL containing a Product Lot ID.",
+        "id": "REQ-17",
+        "summary": "Update the signed-in Product Lot Details screen and the public trace page to display an “Overall Process” section that lists the full process sequence (e.g., Receiving → Washing → Cold Pressing → Filtering → Pasteurization → Bottling) in order, in addition to the existing per-step detail view.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/pages/PublicTracePage.tsx",
-          "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
-          "frontend/src/App.tsx"
+          "frontend/src/hooks/traceability/useTraceChain.ts",
+          "frontend/src/components/trace/OverallProcessSection.tsx",
+          "frontend/src/pages/ProductLotDetailPage.tsx",
+          "frontend/src/pages/PublicTracePage.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/pages/PublicTracePage.tsx",
-          "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
-          "frontend/src/App.tsx"
+          "frontend/src/hooks/traceability/useTraceChain.ts",
+          "frontend/src/components/trace/OverallProcessSection.tsx",
+          "frontend/src/pages/ProductLotDetailPage.tsx",
+          "frontend/src/pages/PublicTracePage.tsx"
         ]
       },
       {
-        "id": "REQ-9",
-        "summary": "Add a QR-share feature for Finished Product Lots that generates a QR code for the public trace URL and allows copying the public link.",
+        "id": "REQ-18",
+        "summary": "Add backend and frontend support to “showcase everything” for a Harvest Batch by displaying all related processing steps for that batch (e.g., Batch 1: Receiving, Washing, Cold Pressing, Filtering, Pasteurization, Bottling) in the workflow UI.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/components/trace/ProductLotShareDialog.tsx",
-          "frontend/src/pages/ProductLotDetailPage.tsx",
-          "frontend/package.json"
+          "frontend/src/components/workflow/HarvestBatchPanel.tsx",
+          "frontend/src/utils/stepType.ts"
         ],
         "matchedFiles": [
-          "frontend/src/components/trace/ProductLotShareDialog.tsx",
-          "frontend/src/pages/ProductLotDetailPage.tsx"
+          "frontend/src/components/workflow/HarvestBatchPanel.tsx",
+          "frontend/src/utils/stepType.ts"
         ]
       }
     ]
   },
   "changedFiles": [
     "backend/main.mo",
+    "backend/migration.mo",
     "build-request.json",
-    "build-template/README.md",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/src/App.tsx",
     "frontend/src/backend.d.ts",
     "frontend/src/backend.ts",
-    "frontend/src/components/trace/ProductLotShareDialog.tsx",
-    "frontend/src/components/trace/PublicTraceLoadingProgress.tsx",
+    "frontend/src/components/trace/OverallProcessSection.tsx",
+    "frontend/src/components/trace/TraceChainView.tsx",
+    "frontend/src/components/workflow/HarvestBatchPanel.tsx",
+    "frontend/src/components/workflow/ProcessingStepPanel.tsx",
+    "frontend/src/components/workflow/ProductLotPanel.tsx",
     "frontend/src/declarations/backend.did.d.ts",
     "frontend/src/declarations/backend.did.js",
-    "frontend/src/hooks/traceability/usePublicTraceabilityDetails.ts",
+    "frontend/src/hooks/traceability/useTraceChain.ts",
     "frontend/src/pages/ProductLotDetailPage.tsx",
     "frontend/src/pages/PublicTracePage.tsx",
+    "frontend/src/utils/stepType.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

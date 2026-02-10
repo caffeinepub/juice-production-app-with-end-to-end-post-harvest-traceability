@@ -1,7 +1,9 @@
 import { usePublicTraceabilityDetails } from '../hooks/traceability/usePublicTraceabilityDetails';
+import { useGetTraceChain } from '../hooks/traceability/useTraceChain';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import TraceChainView from '../components/trace/TraceChainView';
+import OverallProcessSection from '../components/trace/OverallProcessSection';
 import PublicTraceLoadingProgress from '../components/trace/PublicTraceLoadingProgress';
 import { Package } from 'lucide-react';
 
@@ -11,6 +13,7 @@ interface PublicTracePageProps {
 
 export default function PublicTracePage({ lotId }: PublicTracePageProps) {
   const { data: traceData, isLoading, error, refetch } = usePublicTraceabilityDetails(lotId);
+  const { data: traceChain, isLoading: traceChainLoading } = useGetTraceChain(lotId);
 
   return (
     <div className="min-h-screen bg-background">
@@ -48,10 +51,13 @@ export default function PublicTracePage({ lotId }: PublicTracePageProps) {
         )}
 
         {traceData && (
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-3xl mx-auto space-y-6">
+            {!traceChainLoading && <OverallProcessSection traceSteps={traceChain} />}
+            
             <TraceChainView
               productLot={traceData.productLot}
               processingStep={traceData.processingStep}
+              processingFacility={traceData.processingFacility}
               inputBatches={traceData.inputBatches}
             />
           </div>
